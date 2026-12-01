@@ -1,0 +1,109 @@
+{
+  "version": "1.0.0",
+  "generator": {
+    "primary": "imagen-4.0-generate-001",
+    "secondary": "imagen-3.0-generate-002",
+    "fallback": "gemini-nano-banana-2.1",
+    "activePipeline": "imagen-priority-with-nanobanana-fallback",
+    "resolution": "1920x1071",
+    "aspectRatio": "16:9",
+    "format": "image/jpeg"
+  },
+  "scenes": [
+    {
+      "id": "entrance",
+      "name": "エントランスホール",
+      "subtitle": "朝の光条が差し込む大理石とウォールナットの壮大な入館アトリウム",
+      "file": "./assets/scene_entrance.jpg",
+      "recommendedState": "entry",
+      "overlayGradient": "linear-gradient(135deg, rgba(255, 250, 242, 0.34) 0%, rgba(250, 241, 226, 0.16) 48%, rgba(246, 236, 218, 0.38) 100%)",
+      "ambientColor": "#b8822e",
+      "kenBurns": {
+        "fromScale": 1.06,
+        "toScale": 1.13,
+        "fromX": "-1.2%",
+        "toX": "1.2%",
+        "fromY": "0.6%",
+        "toY": "-0.8%",
+        "durationSec": 32
+      },
+      "prompt": "Ultra-photorealistic architectural interior photograph of a grand classical and modern library entrance hall bathed in golden morning sunlight streaming through towering arched windows, soaring sunlit atrium ceiling, warm walnut wood bookshelves, polished cream marble floor, sweeping arched grand staircase, subtle sunbeams and dust motes in the air, wide-angle 16:9 composition, serene inviting atmosphere, Architectural Digest photography, ultra-detailed, photorealistic, strictly no text, no letters, no signage, no logos, no watermarks, no people."
+    },
+    {
+      "id": "stacks",
+      "name": "大書架回廊",
+      "subtitle": "天井までそびえるウォールナット書架と真鍮のスライド梯子が連なる蔵書空間",
+      "file": "./assets/scene_stacks.jpg",
+      "recommendedState": "search",
+      "overlayGradient": "linear-gradient(180deg, rgba(253, 247, 237, 0.36) 0%, rgba(248, 238, 222, 0.20) 50%, rgba(243, 231, 212, 0.40) 100%)",
+      "ambientColor": "#ad7624",
+      "kenBurns": {
+        "fromScale": 1.07,
+        "toScale": 1.14,
+        "fromX": "0.8%",
+        "toX": "-1.0%",
+        "fromY": "0.4%",
+        "toY": "-0.6%",
+        "durationSec": 30
+      },
+      "prompt": "Ultra-photorealistic architectural interior photograph of an endless corridor of floor-to-ceiling rich dark walnut wooden bookshelves in a grand historic library, polished brass rolling ladders attached to rails, soft warm indirect alcove lighting illuminating rows of classic leather and linen-bound books, deep one-point architectural perspective with symmetrical wooden arches, quiet scholarly atmosphere, wide-angle 16:9 composition, high-end architectural photography, photorealistic, strictly no text, no readable book titles, no signage, no watermarks, no people."
+    },
+    {
+      "id": "reading",
+      "name": "静謐な閲覧室",
+      "subtitle": "エメラルドグリーンのバンカーズランプと木漏れ日が灯るクラシック読書席",
+      "file": "./assets/scene_reading_room.jpg",
+      "recommendedState": "detail",
+      "overlayGradient": "linear-gradient(125deg, rgba(250, 248, 241, 0.36) 0%, rgba(246, 241, 230, 0.18) 52%, rgba(240, 235, 222, 0.40) 100%)",
+      "ambientColor": "#287e59",
+      "kenBurns": {
+        "fromScale": 1.06,
+        "toScale": 1.12,
+        "fromX": "-1.0%",
+        "toX": "0.9%",
+        "fromY": "-0.5%",
+        "toY": "0.7%",
+        "durationSec": 34
+      },
+      "prompt": "Ultra-photorealistic architectural interior photograph of a tranquil classic library reading room study table, glowing emerald-green glass banker's lamp on a heavy polished mahogany desk, vintage dark brown leather reading armchairs, tall arched window overlooking lush green trees with dappled sunlight filtering inside, warm bookshelves softly out of focus in the background, serene scholarly study sanctuary, wide-angle 16:9 composition, natural lighting, photorealistic, strictly no text, no letters, no signage, no watermarks, no people."
+    },
+    {
+      "id": "constellation",
+      "name": "円形ドーム特別書庫",
+      "subtitle": "深い藍色の天窓と琥珀色の灯りが知の相関図を浮かび上がらせるロタンダ書庫",
+      "file": "./assets/scene_archive_constellation.jpg",
+      "recommendedState": "graph",
+      "overlayGradient": "radial-gradient(circle at 50% 45%, rgba(252, 245, 232, 0.24) 0%, rgba(242, 232, 214, 0.36) 62%, rgba(230, 216, 194, 0.48) 100%)",
+      "ambientColor": "#b8822e",
+      "kenBurns": {
+        "fromScale": 1.07,
+        "toScale": 1.13,
+        "fromX": "0.0%",
+        "toX": "0.0%",
+        "fromY": "0.9%",
+        "toY": "-0.9%",
+        "durationSec": 36
+      },
+      "prompt": "Ultra-photorealistic architectural interior photograph of a majestic circular domed special collections library rotunda at deep dusk, ornate iron and glass oculus dome revealing a deep indigo twilight night sky with faint stars above, concentric tiers of warm amber-lit wooden bookshelves encircling the quiet dark chamber, moody atmospheric low-key lighting ideal as a serene background, wide-angle 16:9 symmetrical composition, Architectural Digest night photography, photorealistic, strictly no text, no letters, no signage, no watermarks, no people."
+    },
+    {
+      "id": "evening",
+      "name": "夜間アトリウム",
+      "subtitle": "トワイライトブルーのガラス屋根と黄金色の書架ライトが調和する静かな夜館",
+      "file": "./assets/scene_evening_atrium.jpg",
+      "recommendedState": "ambient",
+      "overlayGradient": "linear-gradient(160deg, rgba(24, 32, 52, 0.42) 0%, rgba(36, 30, 28, 0.30) 50%, rgba(18, 22, 36, 0.48) 100%)",
+      "ambientColor": "#d8a85c",
+      "kenBurns": {
+        "fromScale": 1.06,
+        "toScale": 1.12,
+        "fromX": "1.1%",
+        "toX": "-1.1%",
+        "fromY": "-0.6%",
+        "toY": "0.6%",
+        "durationSec": 38
+      },
+      "prompt": "Ultra-photorealistic architectural interior photograph of a contemporary-classical grand library atrium at twilight and night, expansive geometric glass skylight roof glowing deep twilight blue contrasting with warm golden amber bookshelf strip lighting across multi-level timber galleries, cozy reading lounges below, calm reflective atmosphere, wide-angle 16:9 composition, high-end architectural night photography, photorealistic, strictly no text, no letters, no signage, no watermarks, no people."
+    }
+  ]
+}

@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="静寂と知のバーチャル図書館 — AURELIA VIRTUAL LIBRARY。1,000冊の蔵書検索、日替わりおすすめ、3冊の関連図書インタラクティブ相関図、Googleスプレッドシート連携を備えた没入型デジタル書庫。">
+  <meta name="theme-color" content="#f3eadc">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2316100c' stroke='%23d4af70' stroke-width='3'/%3E%3Cpath d='M32 13l4.6 14.4L51 32l-14.4 4.6L32 51l-4.6-14.4L13 32l14.4-4.6Z' fill='%23eed4a0'/%3E%3C/svg%3E">
+  <title>AURELIA VIRTUAL LIBRARY — 静寂と知のバーチャル図書館</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body data-scene="entrance" data-spatial-view="false">
+  <a href="#main-content" class="skip-link">メインコンテンツへ移動</a>
+
+  <!-- Fullscreen Living Architectural Scene Stage -->
+  <div id="scene-stage" class="scene-stage" aria-hidden="true">
+    <div id="scene-parallax" class="scene-parallax">
+      <div id="scene-layer-a" class="scene-layer is-active">
+        <img id="scene-img-a" class="scene-img" src="./assets/scene_entrance.jpg" alt="" decoding="async" fetchpriority="high">
+      </div>
+      <div id="scene-layer-b" class="scene-layer">
+        <img id="scene-img-b" class="scene-img" alt="" decoding="async">
+      </div>
+    </div>
+    <canvas id="ambient-dust" class="ambient-dust"></canvas>
+    <div id="scene-scrim" class="scene-scrim"></div>
+    <div class="scene-vignette"></div>
+  </div>
+
+  <!-- Spatial Immersion Mode Floating HUD -->
+  <div id="spatial-hud" class="spatial-hud" hidden>
+    <div class="spatial-hud__meta">
+      <span class="spatial-hud__eyebrow">SPATIAL IMMERSION</span>
+      <strong id="spatial-scene-title" class="spatial-hud__title">エントランスホール</strong>
+      <p id="spatial-scene-subtitle" class="spatial-hud__subtitle">陽光が差し込む壮大な木造と大理石の吹き抜け空間</p>
+    </div>
+    <div class="spatial-hud__actions">
+      <div id="spatial-scene-pills" class="scene-pills" role="group" aria-label="館内空間の切り替え"></div>
+      <button type="button" id="btn-exit-spatial" class="btn btn--brass">
+        <span>館内UIに戻る</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Interactive UI Shell -->
+  <div id="app-shell" class="app-shell">
+    <!-- Persistent Top Header -->
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a href="#section-entrance" class="brand" id="brand-home">
+          <span class="brand__emblem" aria-hidden="true">✦</span>
+          <span class="brand__text">
+            <span class="brand__title">AURELIA</span>
+            <span class="brand__sub">静寂と知のバーチャル図書館</span>
+          </span>
+        </a>
+
+        <nav class="primary-nav" aria-label="主要セクション">
+          <a href="#section-entrance" class="nav-link is-active" data-nav="entrance">本日のおすすめ</a>
+          <a href="#section-catalog" class="nav-link" data-nav="catalog">書架検索</a>
+          <a href="#section-reading" class="nav-link" data-nav="reading">閲覧デスク・相関図</a>
+        </nav>
+
+        <div class="header-actions">
+          <span class="collection-pill" id="header-book-count" title="現在の総蔵書数">
+            <span class="collection-pill__dot" aria-hidden="true"></span>
+            <span id="book-count-label">1,000冊所蔵</span>
+          </span>
+
+          <button type="button" id="btn-night-mode" class="btn btn--ghost btn--compact" aria-pressed="false" title="夜間アトリウム空間へ切替">
+            <span aria-hidden="true">☾</span>
+            <span class="btn__label">夜間空間</span>
+          </button>
+
+          <button type="button" id="btn-spatial-view" class="btn btn--ghost btn--compact" title="UIを非表示にして館内空間を鑑賞">
+            <span aria-hidden="true">◎</span>
+            <span class="btn__label">空間ビュー</span>
+          </button>
+
+          <button type="button" id="btn-open-sheets" class="btn btn--brass btn--compact" aria-haspopup="dialog">
+            <span aria-hidden="true">⊞</span>
+            <span>スプレッドシート管理</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="main-content">
+      <!-- 1. Entrance & Daily Recommendations Section -->
+      <section id="section-entrance" class="section section-entrance" aria-labelledby="entrance-heading">
+        <div class="entrance-hero glass-panel">
+          <div class="entrance-hero__copy">
+            <p class="eyebrow">AURELIA ARCHIVE · OPEN 24 HOURS</p>
+            <h1 id="entrance-heading" class="hero-title">静寂と知の書庫へ、ようこそ。</h1>
+            <p class="hero-lead">
+              千冊の知性が息づく建築空間で、言葉の連なりを辿る。毎日入れ替わる司書セレクションから、書架横断検索、そして一冊から広がる三冊の知の相関図まで。
+            </p>
+          </div>
+
+          <form id="hero-search-form" class="hero-search" role="search" aria-label="蔵書クイック検索">
+            <label for="hero-search-input" class="visually-hidden">書名・著者・キーワード・あらすじで蔵書を検索</label>
+            <div class="hero-search__field">
+              <span class="hero-search__icon" aria-hidden="true">⌕</span>
+              <input
+                type="search"
+                id="hero-search-input"
+                class="hero-search__input"
+                placeholder="書名・著者・キーフレーズ（例: 記憶と時間、人工知能、建築、宇宙）"
+                autocomplete="off"
+              >
+              <button type="submit" class="btn btn--brass hero-search__submit">書架を探す</button>
+            </div>
+            <div class="quick-chips" id="hero-quick-chips" aria-label="おすすめ検索キーワード">
+              <span class="quick-chips__label">人気フレーズ:</span>
+              <button type="button" class="chip" data-quick-query="記憶と時間">記憶と時間</button>
+              <button type="button" class="chip" data-quick-query="人工知能">人工知能</button>
+              <button type="button" class="chip" data-quick-query="建築">建築</button>
+              <button type="button" class="chip" data-quick-query="宇宙">宇宙</button>
+              <button type="button" class="chip" data-quick-query="ミステリー">ミステリー</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Daily Recommendations Panel -->
+        <div class="daily-panel glass-panel" aria-labelledby="daily-heading">
+          <div class="daily-panel__header">
+            <div class="daily-panel__heading-group">
+              <span class="eyebrow">DAILY CURATION · 日替わり選書</span>
+              <h2 id="daily-heading" class="section-title">毎日のおすすめ図書</h2>
+              <p id="daily-theme" class="daily-theme">本日のテーマを読み込み中…</p>
+            </div>
+
+            <div class="date-controls" role="group" aria-label="おすすめ日付の切り替え">
+              <button type="button" id="btn-date-prev" class="btn btn--ghost btn--compact" title="前日のおすすめを表示">← 昨日</button>
+              <button type="button" id="btn-date-today" class="btn btn--ghost btn--compact" title="本日のおすすめに戻る">今日</button>
+              <button type="button" id="btn-date-next" class="btn btn--ghost btn--compact" title="翌日のおすすめを表示">明日 →</button>
+              <label for="daily-date-input" class="visually-hidden">日付を選択</label>
+              <input type="date" id="daily-date-input" class="date-input" aria-label="おすすめを表示する日付">
+            </div>
+          </div>
+
+          <blockquote id="daily-curator-note" class="curator-note">
+            司書コメントを読み込み中…
+          </blockquote>
+
+          <div class="daily-showcase">
+            <!-- Main Featured Book of the Day -->
+            <div id="daily-featured-slot" class="daily-featured-slot" aria-live="polite"></div>
+
+            <!-- 3 Secondary Daily Picks -->
+            <div class="daily-picks-column">
+              <div class="daily-picks-column__header">
+                <span class="eyebrow">TODAY'S THREE PICKS</span>
+                <span id="daily-date-badge" class="mono-badge">----/--/--</span>
+              </div>
+              <div id="daily-picks-grid" class="daily-picks-grid" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Reading Desk & Interactive 3-Book Relationship Graph Section -->
+      <section id="section-reading" class="section section-reading" aria-labelledby="reading-desk-heading">
+        <div class="section-header-bar">
+          <div>
+            <span class="eyebrow">READING DESK &amp; CONSTELLATION GRAPH</span>
+            <h2 id="reading-desk-heading" class="section-title">閲覧デスク &amp; 関連図書3冊の相関図</h2>
+          </div>
+          <div class="section-header-bar__actions">
+            <button type="button" id="btn-toggle-constellation" class="btn btn--ghost btn--compact" aria-pressed="false">
+              <span aria-hidden="true">✧</span>
+              <span>相関図フォーカス拡大</span>
+            </button>
+            <a href="#section-catalog" class="btn btn--ghost btn--compact">書架一覧へ戻る</a>
+          </div>
+        </div>
+
+        <!-- Exploration Trail Breadcrumbs -->
+        <nav class="trail-bar glass-panel" aria-label="閲覧履歴の連鎖">
+          <span class="trail-bar__label">知の連鎖履歴:</span>
+          <ol id="reading-trail" class="trail-list"></ol>
+        </nav>
+
+        <div id="reading-layout" class="reading-layout">
+          <!-- Book Detail Card -->
+          <article id="book-detail-panel" class="book-detail glass-panel" aria-live="polite">
+            <div class="book-detail__empty">蔵書を選択すると、書誌情報と関連図書3冊の相関図がここに表示されます。</div>
+          </article>
+
+          <!-- Interactive SVG Relationship Graph -->
+          <div id="graph-panel" class="graph-panel glass-panel">
+            <div class="graph-panel__header">
+              <div>
+                <h3 class="graph-panel__title">関連図書3冊のインタラクティブ相関図</h3>
+                <p class="graph-panel__hint">関連ノードにホバーでプレビュー、クリックでその蔵書へ移動して知の連鎖を辿れます</p>
+              </div>
+              <span id="graph-node-summary" class="mono-badge">中心1冊 + 関連3冊</span>
+            </div>
+
+            <div class="graph-canvas-wrap" id="graph-canvas-wrap">
+              <svg
+                id="relation-graph-svg"
+                class="relation-graph-svg"
+                viewBox="0 0 720 500"
+                role="img"
+                aria-label="選択中の図書と関連図書3冊の相関図"
+              ></svg>
+
+              <!-- Floating Hover Preview Card -->
+              <div id="graph-preview-card" class="graph-preview-card" hidden aria-live="polite"></div>
+            </div>
+
+            <!-- Accessible Quick-Jump List for the 3 Related Books -->
+            <div class="graph-related-strip" aria-label="関連図書3冊の一覧">
+              <span class="graph-related-strip__label">関連する3冊（クリックで移動）:</span>
+              <div id="graph-related-buttons" class="graph-related-buttons"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Keyphrase Search & 1,000-Book Catalog Section -->
+      <section id="section-catalog" class="section section-catalog" aria-labelledby="catalog-heading">
+        <div class="catalog-controls glass-panel">
+          <div class="catalog-controls__top">
+            <div>
+              <span class="eyebrow">FULL-TEXT STACKS SEARCH · 1,000 VOLUMES</span>
+              <h2 id="catalog-heading" class="section-title">書架検索 &amp; 蔵書カタログ</h2>
+            </div>
+
+            <div class="search-metrics" aria-live="polite">
+              <span class="metric-pill">
+                <span class="metric-pill__label">ヒット</span>
+                <strong id="search-hit-count" class="mono-value">0</strong>
+                <span class="metric-pill__unit">冊</span>
+              </span>
+              <span class="metric-pill">
+                <span class="metric-pill__label">応答</span>
+                <strong id="search-elapsed-ms" class="mono-value">0.0</strong>
+                <span class="metric-pill__unit">ms</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="catalog-search-row">
+            <div class="search-input-wrap">
+              <span class="search-input-wrap__icon" aria-hidden="true">⌕</span>
+              <label for="catalog-search-input" class="visually-hidden">書架をキーフレーズ検索</label>
+              <input
+                type="search"
+                id="catalog-search-input"
+                class="catalog-search-input"
+                placeholder="タイトル・著者・あらすじ・キーワード・関連語・請求記号で検索（例: 記憶と時間 / AI / 宇宙）"
+                autocomplete="off"
+              >
+              <button type="button" id="btn-clear-search" class="search-clear-btn" hidden aria-label="検索条件をクリア">✕</button>
+            </div>
+
+            <div class="catalog-selects">
+              <label for="catalog-sort" class="visually-hidden">並び替え</label>
+              <select id="catalog-sort" class="select-control" aria-label="並び替え">
+                <option value="relevance">関連度順</option>
+                <option value="rating">評価が高い順</option>
+                <option value="year_desc">刊行年が新しい順</option>
+                <option value="year_asc">刊行年が古い順</option>
+                <option value="title">タイトル順</option>
+              </select>
+
+              <label for="catalog-availability" class="visually-hidden">所蔵状態で絞り込み</label>
+              <select id="catalog-availability" class="select-control" aria-label="所蔵状態">
+                <option value="all">すべての状態</option>
+                <option value="開架">開架のみ</option>
+                <option value="特別書庫">特別書庫のみ</option>
+                <option value="貸出中">貸出中のみ</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="quick-chips catalog-quick-chips" aria-label="クイック検索チップ">
+            <span class="quick-chips__label">クイック検索:</span>
+            <button type="button" class="chip" data-quick-query="記憶と時間">記憶と時間</button>
+            <button type="button" class="chip" data-quick-query="人工知能">人工知能</button>
+            <button type="button" class="chip" data-quick-query="建築">建築</button>
+            <button type="button" class="chip" data-quick-query="宇宙">宇宙</button>
+            <button type="button" class="chip" data-quick-query="ミステリー">ミステリー</button>
+            <button type="button" class="chip" data-quick-query="歴史">歴史</button>
+            <button type="button" class="chip" data-quick-query="哲学">哲学</button>
+            <button type="button" class="chip" data-quick-query="旅">旅</button>
+          </div>
+
+          <!-- 10 Category Filter Bar -->
+          <div id="category-filter-bar" class="category-bar" role="group" aria-label="カテゴリ絞り込み"></div>
+
+          <div id="active-query-banner" class="active-query-banner" hidden></div>
+        </div>
+
+        <!-- Catalog Results Grid -->
+        <div id="catalog-grid" class="catalog-grid" aria-live="polite"></div>
+
+        <!-- Pagination Controls -->
+        <nav id="catalog-pagination" class="pagination-bar glass-panel" aria-label="蔵書ページネーション"></nav>
+      </section>
+    </main>
+
+    <!-- Footer with Scene Switcher & Motion Control (WCAG 2.2.2 Pause Mechanism) -->
+    <footer class="site-footer glass-panel">
+      <div class="site-footer__inner">
+        <div class="footer-scene-dock">
+          <div class="footer-scene-dock__info">
+            <span class="eyebrow">AMBIENT LIBRARY SPACE</span>
+            <span id="footer-scene-name" class="footer-scene-name">エントランスホール</span>
+            <span id="footer-scene-subtitle" class="footer-scene-subtitle">陽光が差し込む壮大な木造と大理石の吹き抜け</span>
+          </div>
+
+          <div id="footer-scene-pills" class="scene-pills" role="group" aria-label="図書館空間の手動切替"></div>
+        </div>
+
+        <div class="footer-controls">
+          <button type="button" id="btn-toggle-motion" class="btn btn--ghost btn--compact" title="背景の緩やかなズームと光の塵アニメーションを停止/再開">
+            背景モーション停止
+          </button>
+          <span id="footer-data-source" class="mono-badge">データ読込中…</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Toast Notification Live Region -->
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+
+  <!-- Native Modal Dialog: Google Spreadsheet & Collection Manager -->
+  <dialog id="sheets-dialog" class="sheets-dialog" closedby="any" aria-labelledby="sheets-dialog-title">
+    <div class="sheets-dialog__container">
+      <header class="sheets-dialog__header">
+        <div>
+          <span class="eyebrow">GOOGLE SHEETS &amp; CSV SYNC</span>
+          <h1 id="sheets-dialog-title" class="sheets-dialog__title">スプレッドシート蔵書管理</h1>
+        </div>
+        <button type="button" id="btn-close-sheets" class="dialog-close-btn" aria-label="閉じる">✕</button>
+      </header>
+
+      <div class="sheets-dialog__status-grid">
+        <div class="status-card">
+          <span class="status-card__label">現在の総蔵書数</span>
+          <strong id="dialog-total-books" class="status-card__value mono-value">0 冊</strong>
+        </div>
+        <div class="status-card">
+          <span class="status-card__label">データソース</span>
+          <strong id="dialog-data-source" class="status-card__value">確認中…</strong>
+        </div>
+        <div class="status-card">
+          <span class="status-card__label">最終同期 / 更新</span>
+          <strong id="dialog-last-updated" class="status-card__value mono-value">—</strong>
+        </div>
+      </div>
+
+      <div class="sheets-tabs" role="tablist" aria-label="管理機能タブ">
+        <button type="button" class="sheets-tab is-active" role="tab" aria-selected="true" data-tab="sync" id="tab-btn-sync">スプレッドシート同期</button>
+        <button type="button" class="sheets-tab" role="tab" aria-selected="false" data-tab="csv" id="tab-btn-csv">CSV取込・出力</button>
+        <button type="button" class="sheets-tab" role="tab" aria-selected="false" data-tab="add" id="tab-btn-add">新規蔵書を追加</button>
+      </div>
+
+      <div id="sheets-feedback" class="sheets-feedback" hidden role="status" aria-live="polite"></div>
+
+      <!-- Tab 1: Google Sheets URL Sync -->
+      <section id="tab-panel-sync" class="sheets-tabpanel" role="tabpanel" aria-labelledby="tab-btn-sync">
+        <form id="sheets-sync-form" class="sheets-form">
+          <label for="sheet-url-input" class="field-label">公開Googleスプレッドシート URL（通常URLまたはCSV公開URL）</label>
+          <p class="field-help">
+            スプレッドシートの共有設定を「リンクを知っている全員が閲覧可」または「ウェブに公開（CSV）」にしてURLを貼り付けてください。<code>/edit</code> 形式のURLも自動でCSVエクスポートURLへ変換して同期します。
+          </p>
+          <div class="inline-form-row">
+            <input
+              type="url"
+              id="sheet-url-input"
+              class="text-input"
+              placeholder="https://docs.google.com/spreadsheets/d/.../edit#gid=0"
+              required
+              autofocus
+            >
+            <button type="submit" id="btn-sync-sheet" class="btn btn--brass">今すぐ同期</button>
+          </div>
+        </form>
+
+        <div class="sheets-callout">
+          <strong>Googleスプレッドシート連携のヒント:</strong>
+          プロジェクト同梱の <code>scripts/google_apps_script.gs</code> をスプレッドシートに設定すると、シート上のカスタムメニューから直接JSON/CSV出力や同期確認が行えます。
+        </div>
+      </section>
+
+      <!-- Tab 2: Local CSV Drag & Drop + Export -->
+      <section id="tab-panel-csv" class="sheets-tabpanel" role="tabpanel" aria-labelledby="tab-btn-csv" hidden>
+        <div class="csv-export-bar">
+          <div>
+            <strong>現行蔵書データをCSVで書き出す</strong>
+            <p class="field-help">UTF-8 (BOM付き) 形式で出力されるため、GoogleスプレッドシートやExcelへそのままインポートできます。</p>
+          </div>
+          <button type="button" id="btn-export-csv" class="btn btn--brass">UTF-8 BOM CSVをダウンロード</button>
+        </div>
+
+        <div id="csv-dropzone" class="csv-dropzone" tabindex="0" role="button" aria-label="ローカルCSVファイルをドラッグ＆ドロップまたはクリックして選択">
+          <span class="csv-dropzone__icon" aria-hidden="true">⇪</span>
+          <strong>ローカルCSVファイルをここにドラッグ＆ドロップ</strong>
+          <p>またはクリックして `.csv` ファイルを選択（1,000冊の蔵書データを即時反映）</p>
+          <input type="file" id="csv-file-input" accept=".csv,text/csv" hidden>
+        </div>
+      </section>
+
+      <!-- Tab 3: Add Single Book -->
+      <section id="tab-panel-add" class="sheets-tabpanel" role="tabpanel" aria-labelledby="tab-btn-add" hidden>
+        <form id="add-book-form" class="add-book-grid">
+          <div class="form-group form-group--full">
+            <label for="add-title" class="field-label">書名 <span class="required">*</span></label>
+            <input type="text" id="add-title" name="title" class="text-input" required placeholder="例: 光と静寂の建築論">
+          </div>
+
+          <div class="form-group">
+            <label for="add-author" class="field-label">著者 <span class="required">*</span></label>
+            <input type="text" id="add-author" name="author" class="text-input" required placeholder="例: 佐伯 悠真">
+          </div>
+
+          <div class="form-group">
+            <label for="add-category" class="field-label">カテゴリ <span class="required">*</span></label>
+            <select id="add-category" name="category" class="select-control" required>
+              <option value="文学・小説">文学・小説</option>
+              <option value="歴史・地理">歴史・地理</option>
+              <option value="哲学・思想">哲学・思想</option>
+              <option value="科学・テクノロジー">科学・テクノロジー</option>
+              <option value="芸術・建築">芸術・建築</option>
+              <option value="社会・経済">社会・経済</option>
+              <option value="心理学・教育">心理学・教育</option>
+              <option value="自然科学・宇宙">自然科学・宇宙</option>
+              <option value="ミステリー・SF">ミステリー・SF</option>
+              <option value="エッセイ・紀行">エッセイ・紀行</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="add-sub-category" class="field-label">サブカテゴリ</label>
+            <input type="text" id="add-sub-category" name="sub_category" class="text-input" placeholder="例: 空間デザイン">
+          </div>
+
+          <div class="form-group">
+            <label for="add-year" class="field-label">刊行年</label>
+            <input type="number" id="add-year" name="published_year" class="text-input" value="2025" min="1800" max="2100">
+          </div>
+
+          <div class="form-group">
+            <label for="add-shelf" class="field-label">請求記号（書架位置）</label>
+            <input type="text" id="add-shelf" name="shelf_code" class="text-input" placeholder="例: E-04-12">
+          </div>
+
+          <div class="form-group">
+            <label for="add-availability" class="field-label">所蔵状態</label>
+            <select id="add-availability" name="availability" class="select-control">
+              <option value="開架">開架</option>
+              <option value="特別書庫">特別書庫</option>
+              <option value="貸出中">貸出中</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="add-pages" class="field-label">ページ数</label>
+            <input type="number" id="add-pages" name="pages" class="text-input" value="312" min="16" max="2500">
+          </div>
+
+          <div class="form-group">
+            <label for="add-rating" class="field-label">評価 (1.0〜5.0)</label>
+            <input type="number" id="add-rating" name="rating" class="text-input" value="4.5" min="1" max="5" step="0.1">
+          </div>
+
+          <div class="form-group form-group--full">
+            <label for="add-keywords" class="field-label">キーワード（<code>|</code> またはカンマ区切り）</label>
+            <input type="text" id="add-keywords" name="keywords" class="text-input" placeholder="例: 建築|記憶と時間|空間論|光">
+          </div>
+
+          <div class="form-group form-group--full">
+            <label for="add-summary" class="field-label">あらすじ <span class="required">*</span></label>
+            <textarea id="add-summary" name="summary" class="textarea-input" rows="3" required placeholder="検索対象になる2〜3文のあらすじを入力してください。"></textarea>
+          </div>
+
+          <div class="form-group form-group--full form-actions">
+            <button type="submit" id="btn-submit-book" class="btn btn--brass">蔵書を登録する</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </dialog>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
